@@ -1,0 +1,18 @@
+body {
+  margin: 0;
+  background: #0b0e1a;
+  color: #dbe4ff;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+
+canvas {
+  max-width: 95vw;
+  border: 1px solid #2c3660;
+  cursor: pointer;
+}
+
+button {
+  margin: 0.5rem;
+  padding: 0.5rem 1rem;
+}

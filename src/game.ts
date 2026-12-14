@@ -1,0 +1,160 @@
+// Game rules only: no canvas or DOM here, so it can be unit tested.
+import { COLS, DRONE, ROWS, START_CREDITS, START_LIVES, TILE, TURRET, WAVES } from './config';
+import { PATH_LENGTH, isPathTile, pointAt, type Point } from './path';
+
+export interface Enemy {
+  hp: number;
+  maxHp: number;
+  distance: number;
+  type: typeof DRONE;
+}
+
+export interface Turret extends Point {
+  col: number;
+  row: number;
+  cooldown: number;
+}
+
+export interface Projectile extends Point {
+  target: Enemy;
+}
+
+export interface GameState {
+  status: 'building' | 'wave' | 'won' | 'lost';
+  credits: number;
+  lives: number;
+  wave: number; // index into WAVES of the current or next wave
+  toSpawn: number;
+  spawnTimer: number;
+  enemies: Enemy[];
+  turrets: Turret[];
+  projectiles: Projectile[];
+}
+
+export function createGame(): GameState {
+  return {
+    status: 'building',
+    credits: START_CREDITS,
+    lives: START_LIVES,
+    wave: 0,
+    toSpawn: 0,
+    spawnTimer: 0,
+    enemies: [],
+    turrets: [],
+    projectiles: [],
+  };
+}
+
+export function canBuild(state: GameState, col: number, row: number): boolean {
+  return (
+    (state.status === 'building' || state.status === 'wave') &&
+    col >= 0 &&
+    col < COLS &&
+    row >= 0 &&
+    row < ROWS &&
+    state.credits >= TURRET.cost &&
+    !isPathTile(col, row) &&
+    !state.turrets.some((t) => t.col === col && t.row === row)
+  );
+}
+
+export function buildTurret(state: GameState, col: number, row: number): boolean {
+  if (!canBuild(state, col, row)) return false;
+  state.credits -= TURRET.cost;
+  state.turrets.push({
+    col,
+    row,
+    x: col * TILE + TILE / 2,
+    y: row * TILE + TILE / 2,
+    cooldown: 0,
+  });
+  return true;
+}
+
+export function startWave(state: GameState): void {
+  if (state.status !== 'building') return;
+  state.status = 'wave';
+  state.toSpawn = WAVES[state.wave].count;
+  state.spawnTimer = 0;
+}
+
+/** Advance the simulation by `dt` seconds. */
+export function update(state: GameState, dt: number): void {
+  if (state.status !== 'wave') return;
+  spawn(state, dt);
+  moveEnemies(state, dt);
+  fireTurrets(state, dt);
+  moveProjectiles(state, dt);
+  checkWaveEnd(state);
+}
+
+function spawn(state: GameState, dt: number): void {
+  if (state.toSpawn === 0) return;
+  state.spawnTimer -= dt;
+  if (state.spawnTimer > 0) return;
+  const { hp, interval, drone } = WAVES[state.wave];
+  state.enemies.push({ hp, maxHp: hp, distance: 0, type: drone});
+  state.toSpawn--;
+  state.spawnTimer = interval;
+}
+
+function moveEnemies(state: GameState, dt: number): void {
+  for (const enemy of state.enemies) enemy.distance += enemy.type.speed * dt;
+  const leaked = state.enemies.filter((e) => e.distance >= PATH_LENGTH).length;
+  state.lives = Math.max(0, state.lives - leaked);
+  state.enemies = state.enemies.filter((e) => e.distance < PATH_LENGTH);
+}
+
+function fireTurrets(state: GameState, dt: number): void {
+  for (const turret of state.turrets) {
+    turret.cooldown = Math.max(0, turret.cooldown - dt);
+    if (turret.cooldown > 0) continue;
+
+    // Target the enemy in range that is closest to the exit.
+    let target: Enemy | undefined;
+    for (const enemy of state.enemies) {
+      const p = pointAt(enemy.distance);
+      const inRange = Math.hypot(p.x - turret.x, p.y - turret.y) <= TURRET.range;
+      if (inRange && (!target || enemy.distance > target.distance)) target = enemy;
+    }
+    if (!target) continue;
+
+    state.projectiles.push({ x: turret.x, y: turret.y, target });
+    turret.cooldown = TURRET.cooldown;
+  }
+}
+
+function moveProjectiles(state: GameState, dt: number): void {
+  state.projectiles = state.projectiles.filter((shot) => {
+    // The target may already have been destroyed or have escaped.
+    if (!state.enemies.includes(shot.target)) return false;
+
+    const goal = pointAt(shot.target.distance);
+    const gap = Math.hypot(goal.x - shot.x, goal.y - shot.y);
+    const step = TURRET.projectileSpeed * dt;
+
+    if (gap > step) {
+      shot.x += ((goal.x - shot.x) / gap) * step;
+      shot.y += ((goal.y - shot.y) / gap) * step;
+      return true;
+    }
+
+    shot.target.hp -= TURRET.damage;
+    if (shot.target.hp <= 0) {
+      state.credits += shot.target.type.reward;
+      state.enemies = state.enemies.filter((e) => e !== shot.target);
+    }
+    return false;
+  });
+}
+
+function checkWaveEnd(state: GameState): void {
+  if (state.lives === 0) {
+    state.status = 'lost';
+    return;
+  }
+  if (state.toSpawn > 0 || state.enemies.length > 0) return;
+  state.projectiles = [];
+  state.wave++;
+  state.status = state.wave === WAVES.length ? 'won' : 'building';
+}

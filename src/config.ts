@@ -1,0 +1,47 @@
+// All the numbers you'd want to tune live here.
+// Distances are in pixels, times in seconds.
+
+export const TILE = 48;
+export const COLS = 16;
+export const ROWS = 10;
+
+export const START_CREDITS = 100;
+export const START_LIVES = 10;
+
+/** Corners of the enemy path, as [column, row]. Segments must be straight. */
+export const WAYPOINTS: [number, number][] = [
+  [0, 2],
+  [4, 2],
+  [4, 7],
+  [9, 7],
+  [9, 3],
+  [15, 3],
+];
+
+export const TURRET = {
+  cost: 50,
+  range: 120,
+  damage: 10,
+  cooldown: 0.6,
+  projectileSpeed: 420,
+};
+
+export const DRONE = {
+  speed: 70,
+  radius: 12,
+  reward: 8,
+  color: '#e80808',
+};
+
+export const DRONE_FAST = {
+  speed: 100,
+  radius: 9,
+  reward: 10,
+  color: '#c77dff',
+};
+
+export const WAVES = [
+  { count: 6, hp: 30, interval: 1.0, drone: DRONE },
+  { count: 6, hp: 40, interval: 0.8, drone: DRONE_FAST },
+  { count: 15, hp: 60, interval: 0.6, drone: DRONE},
+];
