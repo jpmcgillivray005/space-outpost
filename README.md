@@ -28,9 +28,3 @@ npm run dev
 
 Each frame: input changes the state, `update` advances it, `render` draws it.
 
-## Your turn
-
-1. **Tune it.** Change the path or waves in `config.ts`.
-2. **Add a fast drone.** Give enemies a type with its own speed and reward, then mix it into a wave.
-3. **Add a slowing tower.** Give turrets a type, add a selector in the HUD, and apply a timed slow on hit.
-4. **Add selling and upgrades.**
