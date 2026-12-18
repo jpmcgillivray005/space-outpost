@@ -38,7 +38,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, hover?: 
         ctx.fillRect(x - 12, y - 20, 24 * (enemy.hp / enemy.maxHp), 4);
     }
 
-    for (const shot of state.projectiles) circle(ctx, shot.x, shot.y, 4, '#ffe066');
+    for (const shot of state.projectiles) circle(ctx, shot.x, shot.y, 4, shot.type.shotColor);
 }
 
 function circle(

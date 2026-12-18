@@ -27,17 +27,31 @@ export const TURRET = {
     slowFactor: 0,
     slowDuration: 0,
     color: '#5ac8ff',
+    shotColor: '#5ac8ff',
 };
 
 export const TURRET_SLOWING = {
-    cost: 50,
-    range: 100,
-    damage: 5,
+    cost: 30,
+    range: 150,
+    damage: 2,
     cooldown: 1,
-    projectileSpeed: 300,
+    projectileSpeed: 350,
     slowFactor: .5,
     slowDuration: 1.5,
     color: '#c77dff',
+    shotColor: '#ffc615',
+};
+
+export const TURRET_FAST = {
+    cost: 70,
+    range: 100,
+    damage: 8,
+    cooldown: 0.2,
+    projectileSpeed: 500,
+    slowFactor: 0,
+    slowDuration: 0,
+    color: '#c12121',
+    shotColor: '#6acd36',
 };
 
 export const DRONE = {
@@ -58,4 +72,5 @@ export const WAVES = [
     {count: 6, hp: 30, interval: 1.0, drones: [DRONE]},
     {count: 6, hp: 40, interval: 0.8, drones: [DRONE_FAST]},
     {count: 15, hp: 60, interval: 0.6, drones: [DRONE, DRONE_FAST]},
+    {count: 25, hp: 60, interval: 0.2, drones: [DRONE, DRONE_FAST]},
 ];

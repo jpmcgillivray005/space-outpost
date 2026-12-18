@@ -1,5 +1,5 @@
 import './style.css';
-import {COLS, ROWS, TILE, TURRET, TURRET_SLOWING, WAVES} from './config';
+import {COLS, ROWS, TILE, TURRET, TURRET_SLOWING, TURRET_FAST, WAVES} from './config';
 import {buildTurret, createGame, startWave, update} from './game';
 import {render, type Tile} from './render';
 
@@ -9,6 +9,7 @@ const waveButton = document.querySelector<HTMLButtonElement>('#wave')!;
 const restartButton = document.querySelector<HTMLButtonElement>('#restart')!;
 const normalTurretButton = document.querySelector<HTMLButtonElement>('#pick-normal')!;
 const slowingTurretButton = document.querySelector<HTMLButtonElement>('#pick-slowing')!;
+const fastTurretButton = document.querySelector<HTMLButtonElement>('#pick-fast')!;
 const ctx = canvas.getContext('2d')!;
 
 canvas.width = COLS * TILE;
@@ -37,6 +38,7 @@ waveButton.addEventListener('click', () => startWave(state));
 restartButton.addEventListener('click', () => (state = createGame()));
 normalTurretButton.addEventListener('click', () => selected = TURRET);
 slowingTurretButton.addEventListener('click', () => selected = TURRET_SLOWING);
+fastTurretButton.addEventListener('click', () => selected = TURRET_FAST);
 
 function updateHud(): void {
     const messages = {building: 'Build phase', wave: 'Incoming!', won: 'Outpost saved!', lost: 'Outpost lost'};
