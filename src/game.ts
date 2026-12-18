@@ -47,29 +47,29 @@ export function createGame(): GameState {
     };
 }
 
-export function canBuild(state: GameState, col: number, row: number): boolean {
+export function canBuild(state: GameState, col: number, row: number, type: typeof TURRET = TURRET): boolean {
     return (
         (state.status === 'building' || state.status === 'wave') &&
         col >= 0 &&
         col < COLS &&
         row >= 0 &&
         row < ROWS &&
-        state.credits >= TURRET.cost &&
+        state.credits >= type.cost &&
         !isPathTile(col, row) &&
         !state.turrets.some((t) => t.col === col && t.row === row)
     );
 }
 
-export function buildTurret(state: GameState, col: number, row: number): boolean {
-    if (!canBuild(state, col, row)) return false;
-    state.credits -= TURRET.cost;
+export function buildTurret(state: GameState, col: number, row: number, type: typeof TURRET = TURRET): boolean {
+    if (!canBuild(state, col, row, type)) return false;
+    state.credits -= type.cost;
     state.turrets.push({
         col,
         row,
         x: col * TILE + TILE / 2,
         y: row * TILE + TILE / 2,
         cooldown: 0,
-        type: TURRET,
+        type: type,
     });
     return true;
 }
