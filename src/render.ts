@@ -28,6 +28,12 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, hover?: 
 
     for (const turret of state.turrets) {
         circle(ctx, turret.x, turret.y, 16, turret.type.color);
+        let justFired = turret.cooldown > turret.type.cooldown - 0.08;
+        if (justFired && state.status === 'wave') {
+            circle(ctx, turret.x, turret.y, 7.5, '#fff2a7');
+            circle(ctx, turret.x, turret.y, 7, '#f66767');
+
+        }
         circle(ctx, turret.x, turret.y, 6, '#0b0e1a');
     }
 
@@ -36,6 +42,12 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, hover?: 
         circle(ctx, x, y, enemy.type.radius, enemy.type.color);
         ctx.fillStyle = '#6dff9c';
         ctx.fillRect(x - 12, y - 20, 24 * (enemy.hp / enemy.maxHp), 4);
+    }
+
+    for (const impact of state.impacts) {
+        ctx.globalAlpha = 1 - impact.age / 0.25
+        circle(ctx, impact.x, impact.y, 4 + impact.age * 30, impact.color);
+        ctx.globalAlpha = 1
     }
 
     for (const shot of state.projectiles) circle(ctx, shot.x, shot.y, 4, shot.type.shotColor);

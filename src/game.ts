@@ -23,6 +23,11 @@ export interface Projectile extends Point {
     type: typeof TURRET;
 }
 
+export interface ProjectileImpact extends Point {
+    age: number;
+    color: string;
+}
+
 export interface GameState {
     status: 'building' | 'wave' | 'won' | 'lost';
     credits: number;
@@ -33,6 +38,7 @@ export interface GameState {
     enemies: Enemy[];
     turrets: Turret[];
     projectiles: Projectile[];
+    impacts: ProjectileImpact[];
 }
 
 export function createGame(): GameState {
@@ -46,6 +52,7 @@ export function createGame(): GameState {
         enemies: [],
         turrets: [],
         projectiles: [],
+        impacts: [],
     };
 }
 
@@ -90,6 +97,7 @@ export function update(state: GameState, dt: number): void {
     moveEnemies(state, dt);
     fireTurrets(state, dt);
     moveProjectiles(state, dt);
+    ageImpacts(state, dt);
     checkWaveEnd(state);
 }
 
@@ -156,6 +164,7 @@ function moveProjectiles(state: GameState, dt: number): void {
         }
 
         shot.target.hp -= shot.type.damage;
+        state.impacts.push({x: shot.x, y: shot.y, age: 0, color: shot.type.shotColor});
         if (shot.target.hp <= 0) {
             state.credits += shot.target.type.reward;
             state.enemies = state.enemies.filter((e) => e !== shot.target);
@@ -170,6 +179,13 @@ function moveProjectiles(state: GameState, dt: number): void {
     });
 }
 
+function ageImpacts (state: GameState, dt: number): void {
+    for (const impact of state.impacts) {
+        impact.age += dt;
+    }
+    state.impacts = state.impacts.filter((e) => e.age < 0.25);
+}
+
 function checkWaveEnd(state: GameState): void {
     if (state.lives === 0) {
         state.status = 'lost';
@@ -177,6 +193,7 @@ function checkWaveEnd(state: GameState): void {
     }
     if (state.toSpawn > 0 || state.enemies.length > 0) return;
     state.projectiles = [];
+    state.impacts = [];
     state.wave++;
     state.status = state.wave === WAVES.length ? 'won' : 'building';
 }

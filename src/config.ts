@@ -21,7 +21,7 @@ export const WAYPOINTS: [number, number][] = [
 export const TURRET = {
     cost: 50,
     range: 120,
-    damage: 10,
+    damage: 15,
     cooldown: 0.6,
     projectileSpeed: 420,
     slowFactor: 0,
