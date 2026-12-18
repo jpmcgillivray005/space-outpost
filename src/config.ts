@@ -28,6 +28,7 @@ export const TURRET = {
     slowDuration: 0,
     color: '#5ac8ff',
     shotColor: '#5ac8ff',
+    impactRadius: 4,
 };
 
 export const TURRET_SLOWING = {
@@ -40,6 +41,7 @@ export const TURRET_SLOWING = {
     slowDuration: 1.5,
     color: '#c77dff',
     shotColor: '#ffc615',
+    impactRadius: 5,
 };
 
 export const TURRET_FAST = {
@@ -52,6 +54,7 @@ export const TURRET_FAST = {
     slowDuration: 0,
     color: '#c12121',
     shotColor: '#6acd36',
+    impactRadius: 2,
 };
 
 export const DRONE = {

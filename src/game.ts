@@ -26,6 +26,7 @@ export interface Projectile extends Point {
 export interface ProjectileImpact extends Point {
     age: number;
     color: string;
+    radius: number;
 }
 
 export interface GameState {
@@ -164,7 +165,7 @@ function moveProjectiles(state: GameState, dt: number): void {
         }
 
         shot.target.hp -= shot.type.damage;
-        state.impacts.push({x: shot.x, y: shot.y, age: 0, color: shot.type.shotColor});
+        state.impacts.push({x: shot.x, y: shot.y, age: 0, radius: shot.type.impactRadius, color: shot.type.shotColor});
         if (shot.target.hp <= 0) {
             state.credits += shot.target.type.reward;
             state.enemies = state.enemies.filter((e) => e !== shot.target);

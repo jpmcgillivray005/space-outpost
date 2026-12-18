@@ -46,7 +46,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, hover?: 
 
     for (const impact of state.impacts) {
         ctx.globalAlpha = 1 - impact.age / 0.25
-        circle(ctx, impact.x, impact.y, 4 + impact.age * 30, impact.color);
+        circle(ctx, impact.x, impact.y, impact.radius + impact.age * 30, impact.color);
         ctx.globalAlpha = 1
     }
 
