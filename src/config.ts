@@ -57,7 +57,7 @@ export const TURRET_FAST = {
     color: '#c12121',
     shotColor: '#6acd36',
     impactRadius: 2,
-    splashRadius: 5,
+    splashRadius: 0,
 };
 export const TURRET_SNIPER = {
     cost: 80,
@@ -70,7 +70,7 @@ export const TURRET_SNIPER = {
     color: '#2f8800',
     shotColor: '#ffffff',
     impactRadius: 3,
-    splashRadius: 5,
+    splashRadius: 0,
 };
 
 export const TURRET_MORTAR = {

@@ -171,13 +171,13 @@ function moveProjectiles(state: GameState, dt: number): void {
             return true;
         }
         state.impacts.push({
-            x: shot.x,
-            y: shot.y,
+            x: shot.aim.x,
+            y: shot.aim.y,
             age: 0,
             radius: shot.type.impactRadius,
             color: shot.type.shotColor
         });
-        const splashVictims = shot.type.splashRadius > 0 ? state.enemies.filter((e) => enemyInRange(e, shot, shot.type.splashRadius)) : targetAlive ? [shot.target] : [];
+        const splashVictims = shot.type.splashRadius > 0 ? state.enemies.filter((e) => enemyInRange(e, shot.aim, shot.type.splashRadius)) : targetAlive ? [shot.target] : [];
         for (const victim of splashVictims) {
             victim.hp -= shot.type.damage;
             if (victim.hp <= 0) {
