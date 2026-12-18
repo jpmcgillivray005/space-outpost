@@ -10,38 +10,46 @@ export const START_LIVES = 10;
 
 /** Corners of the enemy path, as [column, row]. Segments must be straight. */
 export const WAYPOINTS: [number, number][] = [
-  [0, 2],
-  [4, 2],
-  [4, 7],
-  [9, 7],
-  [9, 3],
-  [15, 3],
+    [0, 2],
+    [4, 2],
+    [4, 7],
+    [9, 7],
+    [9, 3],
+    [15, 3],
 ];
 
 export const TURRET = {
-  cost: 50,
-  range: 120,
-  damage: 10,
-  cooldown: 0.6,
-  projectileSpeed: 420,
+    cost: 50,
+    range: 120,
+    damage: 10,
+    cooldown: 0.6,
+    projectileSpeed: 420,
+};
+
+export const TURRET_SLOWING = {
+    cost: 50,
+    range: 100,
+    damage: 5,
+    cooldown: 1,
+    projectileSpeed: 300,
 };
 
 export const DRONE = {
-  speed: 70,
-  radius: 12,
-  reward: 8,
-  color: '#e80808',
+    speed: 70,
+    radius: 12,
+    reward: 8,
+    color: '#e80808',
 };
 
 export const DRONE_FAST = {
-  speed: 100,
-  radius: 9,
-  reward: 10,
-  color: '#c77dff',
+    speed: 100,
+    radius: 9,
+    reward: 10,
+    color: '#c77dff',
 };
 
 export const WAVES = [
-  { count: 6, hp: 30, interval: 1.0, drone: DRONE },
-  { count: 6, hp: 40, interval: 0.8, drone: DRONE_FAST },
-  { count: 15, hp: 60, interval: 0.6, drone: DRONE},
+    {count: 6, hp: 30, interval: 1.0, drones: [DRONE]},
+    {count: 6, hp: 40, interval: 0.8, drones: [DRONE_FAST]},
+    {count: 15, hp: 60, interval: 0.6, drones: [DRONE, DRONE_FAST]},
 ];

@@ -1,51 +1,55 @@
-import { COLS, ROWS, TILE, TURRET } from './config';
-import { canBuild, type GameState } from './game';
-import { isPathTile, pointAt } from './path';
+import {COLS, ROWS, TILE, TURRET} from './config';
+import {canBuild, type GameState} from './game';
+import {isPathTile, pointAt} from './path';
 
 export interface Tile {
-  col: number;
-  row: number;
+    col: number;
+    row: number;
 }
 
 export function render(ctx: CanvasRenderingContext2D, state: GameState, hover?: Tile): void {
-  for (let col = 0; col < COLS; col++) {
-    for (let row = 0; row < ROWS; row++) {
-      ctx.fillStyle = isPathTile(col, row) ? '#3a3f5c' : '#141a33';
-      ctx.fillRect(col * TILE, row * TILE, TILE - 1, TILE - 1);
+    // Repaint the whole canvas first, so the 1px gaps between tiles don't keep old drawings.
+    ctx.fillStyle = '#0b0e1a';
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+    for (let col = 0; col < COLS; col++) {
+        for (let row = 0; row < ROWS; row++) {
+            ctx.fillStyle = isPathTile(col, row) ? '#3a3f5c' : '#141a33';
+            ctx.fillRect(col * TILE, row * TILE, TILE - 1, TILE - 1);
+        }
     }
-  }
 
-  if (hover && canBuild(state, hover.col, hover.row)) {
-    const x = hover.col * TILE + TILE / 2;
-    const y = hover.row * TILE + TILE / 2;
-    circle(ctx, x, y, TURRET.range, 'rgba(90, 200, 255, 0.12)');
-    circle(ctx, x, y, 14, 'rgba(90, 200, 255, 0.6)');
-  }
+    if (hover && canBuild(state, hover.col, hover.row)) {
+        const x = hover.col * TILE + TILE / 2;
+        const y = hover.row * TILE + TILE / 2;
+        circle(ctx, x, y, TURRET.range, 'rgba(90, 200, 255, 0.12)');
+        circle(ctx, x, y, 14, 'rgba(90, 200, 255, 0.6)');
+    }
 
-  for (const turret of state.turrets) {
-    circle(ctx, turret.x, turret.y, 16, '#5ac8ff');
-    circle(ctx, turret.x, turret.y, 6, '#0b0e1a');
-  }
+    for (const turret of state.turrets) {
+        circle(ctx, turret.x, turret.y, 16, '#5ac8ff');
+        circle(ctx, turret.x, turret.y, 6, '#0b0e1a');
+    }
 
-  for (const enemy of state.enemies) {
-    const { x, y } = pointAt(enemy.distance);
-    circle(ctx, x, y, enemy.type.radius, enemy.type.color);
-    ctx.fillStyle = '#6dff9c';
-    ctx.fillRect(x - 12, y - 20, 24 * (enemy.hp / enemy.maxHp), 4);
-  }
+    for (const enemy of state.enemies) {
+        const {x, y} = pointAt(enemy.distance);
+        circle(ctx, x, y, enemy.type.radius, enemy.type.color);
+        ctx.fillStyle = '#6dff9c';
+        ctx.fillRect(x - 12, y - 20, 24 * (enemy.hp / enemy.maxHp), 4);
+    }
 
-  for (const shot of state.projectiles) circle(ctx, shot.x, shot.y, 4, '#ffe066');
+    for (const shot of state.projectiles) circle(ctx, shot.x, shot.y, 4, '#ffe066');
 }
 
 function circle(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-  color: string,
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    radius: number,
+    color: string,
 ): void {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
-  ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
 }
