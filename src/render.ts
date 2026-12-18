@@ -7,7 +7,7 @@ export interface Tile {
     row: number;
 }
 
-export function render(ctx: CanvasRenderingContext2D, state: GameState, hover?: Tile): void {
+export function render(ctx: CanvasRenderingContext2D, state: GameState, hover?: Tile, selected: typeof TURRET = TURRET): void {
     // Repaint the whole canvas first, so the 1px gaps between tiles don't keep old drawings.
     ctx.fillStyle = '#0b0e1a';
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -19,15 +19,15 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, hover?: 
         }
     }
 
-    if (hover && canBuild(state, hover.col, hover.row)) {
+    if (hover && canBuild(state, hover.col, hover.row, selected)) {
         const x = hover.col * TILE + TILE / 2;
         const y = hover.row * TILE + TILE / 2;
-        circle(ctx, x, y, TURRET.range, 'rgba(90, 200, 255, 0.12)');
+        circle(ctx, x, y, selected.range, 'rgba(90, 200, 255, 0.12)');
         circle(ctx, x, y, 14, 'rgba(90, 200, 255, 0.6)');
     }
 
     for (const turret of state.turrets) {
-        circle(ctx, turret.x, turret.y, 16, '#5ac8ff');
+        circle(ctx, turret.x, turret.y, 16, turret.type.color);
         circle(ctx, turret.x, turret.y, 6, '#0b0e1a');
     }
 
