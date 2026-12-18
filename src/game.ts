@@ -7,6 +7,8 @@ export interface Enemy {
     maxHp: number;
     distance: number;
     type: typeof DRONE;
+    slowTimer: number;
+    slowFactor: number;
 }
 
 export interface Turret extends Point {
@@ -98,13 +100,17 @@ function spawn(state: GameState, dt: number): void {
     const {count, hp, interval, drones} = WAVES[state.wave];
     const spawned = count - state.toSpawn;
     const drone = drones[spawned % drones.length];
-    state.enemies.push({hp, maxHp: hp, distance: 0, type: drone});
+    state.enemies.push({hp, maxHp: hp, distance: 0, type: drone, slowTimer: 0, slowFactor: 1});
     state.toSpawn--;
     state.spawnTimer = interval;
 }
 
 function moveEnemies(state: GameState, dt: number): void {
-    for (const enemy of state.enemies) enemy.distance += enemy.type.speed * dt;
+    for (const enemy of state.enemies) {
+        enemy.slowTimer = Math.max(0, enemy.slowTimer - dt)
+        const speed = enemy.slowTimer > 0 ? enemy.type.speed * enemy.slowFactor : enemy.type.speed;
+        enemy.distance += dt * speed;
+    }
     const leaked = state.enemies.filter((e) => e.distance >= PATH_LENGTH).length;
     state.lives = Math.max(0, state.lives - leaked);
     state.enemies = state.enemies.filter((e) => e.distance < PATH_LENGTH);
@@ -124,7 +130,7 @@ function fireTurrets(state: GameState, dt: number): void {
         }
         if (!target) continue;
 
-        state.projectiles.push({x: turret.x, y: turret.y, target, type:turret.type});
+        state.projectiles.push({x: turret.x, y: turret.y, target, type: turret.type});
         turret.cooldown = turret.type.cooldown;
     }
 }
@@ -148,6 +154,12 @@ function moveProjectiles(state: GameState, dt: number): void {
         if (shot.target.hp <= 0) {
             state.credits += shot.target.type.reward;
             state.enemies = state.enemies.filter((e) => e !== shot.target);
+        }
+        if (shot.type.slowDuration > 0) {
+            shot.target.slowTimer = shot.type.slowDuration;
+        }
+        if (shot.type.slowFactor > 0) {
+            shot.target.slowFactor = shot.type.slowFactor;
         }
         return false;
     });

@@ -24,7 +24,9 @@ export const TURRET = {
     damage: 10,
     cooldown: 0.6,
     projectileSpeed: 420,
-    color: '#5ac8ff'
+    slowFactor: 0,
+    slowDuration: 0,
+    color: '#5ac8ff',
 };
 
 export const TURRET_SLOWING = {
@@ -33,7 +35,9 @@ export const TURRET_SLOWING = {
     damage: 5,
     cooldown: 1,
     projectileSpeed: 300,
-    color: '#c77dff'
+    slowFactor: .5,
+    slowDuration: 1.5,
+    color: '#c77dff',
 };
 
 export const DRONE = {
