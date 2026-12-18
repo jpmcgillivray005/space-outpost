@@ -21,6 +21,7 @@ export interface Turret extends Point {
 export interface Projectile extends Point {
     target: Enemy;
     type: typeof TURRET;
+    aim: Point;
 }
 
 export interface ProjectileImpact extends Point {
@@ -125,6 +126,11 @@ function moveEnemies(state: GameState, dt: number): void {
     state.enemies = state.enemies.filter((e) => e.distance < PATH_LENGTH);
 }
 
+function enemyInRange(enemy: Enemy, center: Point, radius: number): boolean {
+    const p = pointAt(enemy.distance);
+    return (Math.hypot(p.x - center.x, p.y - center.y) <= radius);
+}
+
 function fireTurrets(state: GameState, dt: number): void {
     for (const turret of state.turrets) {
         turret.cooldown = Math.max(0, turret.cooldown - dt);
@@ -134,27 +140,28 @@ function fireTurrets(state: GameState, dt: number): void {
         let target: Enemy | undefined;
         let freshTarget: Enemy | undefined;
         for (const enemy of state.enemies) {
-            const p = pointAt(enemy.distance);
-            const inRange = Math.hypot(p.x - turret.x, p.y - turret.y) <= turret.type.range;
-            if (inRange && (!target || enemy.distance > target.distance)) target = enemy;
-            if (inRange && enemy.slowTimer === 0 && (!freshTarget || enemy.distance > freshTarget.distance)) freshTarget = enemy;
+            if (enemyInRange(enemy, turret, turret.type.range) && (!target || enemy.distance > target.distance)) target = enemy;
+            if (enemyInRange(enemy, turret, turret.type.range) && enemy.slowTimer === 0 && (!freshTarget || enemy.distance > freshTarget.distance)) freshTarget = enemy;
         }
         if (turret.type.slowDuration > 0 && freshTarget !== undefined) {
             target = freshTarget;
         }
         if (!target) continue;
 
-        state.projectiles.push({x: turret.x, y: turret.y, target, type: turret.type});
+        state.projectiles.push({x: turret.x, y: turret.y, target, type: turret.type, aim: pointAt(target.distance)});
         turret.cooldown = turret.type.cooldown;
     }
 }
 
 function moveProjectiles(state: GameState, dt: number): void {
     state.projectiles = state.projectiles.filter((shot) => {
-        // The target may already have been destroyed or have escaped.
-        if (!state.enemies.includes(shot.target)) return false;
 
-        const goal = pointAt(shot.target.distance);
+        // const goal = pointAt(shot.target.distance);
+        const targetAlive = state.enemies.includes(shot.target);
+        if (targetAlive) {
+            shot.aim = pointAt(shot.target.distance);
+        }
+        const goal = shot.aim
         const gap = Math.hypot(goal.x - shot.x, goal.y - shot.y);
         const step = shot.type.projectileSpeed * dt;
 
@@ -163,18 +170,26 @@ function moveProjectiles(state: GameState, dt: number): void {
             shot.y += ((goal.y - shot.y) / gap) * step;
             return true;
         }
-
-        shot.target.hp -= shot.type.damage;
-        state.impacts.push({x: shot.x, y: shot.y, age: 0, radius: shot.type.impactRadius, color: shot.type.shotColor});
-        if (shot.target.hp <= 0) {
-            state.credits += shot.target.type.reward;
-            state.enemies = state.enemies.filter((e) => e !== shot.target);
-        }
-        if (shot.type.slowDuration > 0) {
-            shot.target.slowTimer = shot.type.slowDuration;
-        }
-        if (shot.type.slowFactor > 0) {
-            shot.target.slowFactor = shot.type.slowFactor;
+        state.impacts.push({
+            x: shot.x,
+            y: shot.y,
+            age: 0,
+            radius: shot.type.impactRadius,
+            color: shot.type.shotColor
+        });
+        const splashVictims = shot.type.splashRadius > 0 ? state.enemies.filter((e) => enemyInRange(e, shot, shot.type.splashRadius)) : targetAlive ? [shot.target] : [];
+        for (const victim of splashVictims) {
+            victim.hp -= shot.type.damage;
+            if (victim.hp <= 0) {
+                state.credits += victim.type.reward;
+                state.enemies = state.enemies.filter((e) => e !== victim);
+            }
+            if (shot.type.slowDuration > 0) {
+                victim.slowTimer = shot.type.slowDuration;
+            }
+            if (shot.type.slowFactor > 0) {
+                victim.slowFactor = shot.type.slowFactor;
+            }
         }
         return false;
     });

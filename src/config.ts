@@ -29,6 +29,7 @@ export const TURRET = {
     color: '#5ac8ff',
     shotColor: '#5ac8ff',
     impactRadius: 4,
+    splashRadius: 10,
 };
 
 export const TURRET_SLOWING = {
@@ -42,6 +43,7 @@ export const TURRET_SLOWING = {
     color: '#c77dff',
     shotColor: '#ffc615',
     impactRadius: 5,
+    splashRadius: 20,
 };
 
 export const TURRET_FAST = {
@@ -55,6 +57,34 @@ export const TURRET_FAST = {
     color: '#c12121',
     shotColor: '#6acd36',
     impactRadius: 2,
+    splashRadius: 5,
+};
+export const TURRET_SNIPER = {
+    cost: 80,
+    range: 300,
+    damage: 40,
+    cooldown: 2,
+    projectileSpeed: 800,
+    slowFactor: 0,
+    slowDuration: 0,
+    color: '#2f8800',
+    shotColor: '#ffffff',
+    impactRadius: 3,
+    splashRadius: 5,
+};
+
+export const TURRET_MORTAR = {
+    cost: 100,
+    range: 300,
+    damage: 50,
+    cooldown: 5,
+    projectileSpeed: 200,
+    slowFactor: .5,
+    slowDuration: 5,
+    color: '#ff6828',
+    shotColor: '#ff6828',
+    impactRadius: 7,
+    splashRadius: 60,
 };
 
 export const DRONE = {

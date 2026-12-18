@@ -1,5 +1,5 @@
 import './style.css';
-import {COLS, ROWS, TILE, TURRET, TURRET_SLOWING, TURRET_FAST, WAVES} from './config';
+import {COLS, ROWS, TILE, TURRET, TURRET_SLOWING, TURRET_FAST, TURRET_SNIPER, TURRET_MORTAR, WAVES} from './config';
 import {buildTurret, createGame, startWave, update} from './game';
 import {render, type Tile} from './render';
 
@@ -10,6 +10,8 @@ const restartButton = document.querySelector<HTMLButtonElement>('#restart')!;
 const normalTurretButton = document.querySelector<HTMLButtonElement>('#pick-normal')!;
 const slowingTurretButton = document.querySelector<HTMLButtonElement>('#pick-slowing')!;
 const fastTurretButton = document.querySelector<HTMLButtonElement>('#pick-fast')!;
+const sniperTurretButton  = document.querySelector<HTMLButtonElement>('#pick-sniper')!;
+const mortarTurretButton = document.querySelector<HTMLButtonElement>('#pick-mortar')!;
 const ctx = canvas.getContext('2d')!;
 
 canvas.width = COLS * TILE;
@@ -39,6 +41,8 @@ restartButton.addEventListener('click', () => (state = createGame()));
 normalTurretButton.addEventListener('click', () => selected = TURRET);
 slowingTurretButton.addEventListener('click', () => selected = TURRET_SLOWING);
 fastTurretButton.addEventListener('click', () => selected = TURRET_FAST);
+sniperTurretButton.addEventListener('click', () => selected = TURRET_SNIPER);
+mortarTurretButton.addEventListener('click', () => selected = TURRET_MORTAR);
 
 function updateHud(): void {
     const messages = {building: 'Build phase', wave: 'Incoming!', won: 'Outpost saved!', lost: 'Outpost lost'};
