@@ -123,10 +123,15 @@ function fireTurrets(state: GameState, dt: number): void {
 
         // Target the enemy in range that is closest to the exit.
         let target: Enemy | undefined;
+        let freshTarget: Enemy | undefined;
         for (const enemy of state.enemies) {
             const p = pointAt(enemy.distance);
             const inRange = Math.hypot(p.x - turret.x, p.y - turret.y) <= turret.type.range;
             if (inRange && (!target || enemy.distance > target.distance)) target = enemy;
+            if (inRange && enemy.slowTimer === 0 && (!freshTarget || enemy.distance > freshTarget.distance)) freshTarget = enemy;
+        }
+        if (turret.type.slowDuration > 0 && freshTarget !== undefined) {
+            target = freshTarget;
         }
         if (!target) continue;
 
