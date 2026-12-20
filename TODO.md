@@ -1,0 +1,49 @@
+# Space Outpost TODO
+
+## Turret upgrades
+
+- [ ] Upgrade paths, with more damage and rate of fire at each level
+  - Fast turret: level 1 has one barrel, level 2 has two, level 3 has four
+- [ ] Popup panel for upgrades, shown when you select a placed turret
+- [ ] Target priority option per turret: nearest, furthest, highest health
+
+## Selling and moving
+
+- [ ] Sell turrets
+  - Bought during the build phase and never used: full refund
+  - Used: half the cost back
+- [ ] Move turrets
+  - Bought during the build phase and never used: free
+  - Used, or moved during a wave: costs a fee
+
+## Controls and UI
+
+- [ ] Number keys (1, 2, 3, ...) select each turret type
+- [ ] Enter or Space places a turret, like a click
+- [ ] Selected turret button changes color
+- [ ] Show the selected turret's name at the top, next to its cost
+
+## Waves
+
+- [ ] Procedurally generated waves that go on forever
+  - Idea: a few ranges of wave numbers, each with a list of allowed enemy types and a minimum count
+
+## Enemies
+
+- [ ] More enemy types
+- [ ] Armor: reduces explosive damage, but direct damage applies in full
+
+## Art
+
+- [ ] Art for the other turret types
+- [ ] Art for each upgrade level
+
+## Much later (complex)
+
+- [ ] Maze mode: an open board instead of a set path
+  - Start and end points, and enemies take the shortest route
+  - Your buildings block the way, so you create the path
+
+## From earlier
+
+- [ ] Tests, starting with "fast turret damages a drone in range"
