@@ -21,6 +21,7 @@ export const WAYPOINTS: [number, number][] = [
 export type turretDamageClass = 'explosive' | 'direct';
 
 export interface TurretType {
+    name: string;
     damageClass: turretDamageClass;
     cost: number;
     range: number,
@@ -38,6 +39,7 @@ export interface TurretType {
 }
 
 export const TURRET: TurretType = {
+    name: 'Cannon Turret',
     damageClass: 'explosive',
     cost: 50,
     range: 120,
@@ -55,6 +57,7 @@ export const TURRET: TurretType = {
 };
 
 export const TURRET_SLOWING: TurretType = {
+    name: 'Slowing Turret',
     damageClass: 'explosive',
     cost: 30,
     range: 150,
@@ -72,6 +75,7 @@ export const TURRET_SLOWING: TurretType = {
 };
 
 export const TURRET_FAST : TurretType = {
+    name: 'Machine gun Emplacement',
     damageClass: 'direct',
     cost: 70,
     range: 100,
@@ -88,6 +92,7 @@ export const TURRET_FAST : TurretType = {
     barrelLength: 16,
 };
 export const TURRET_SNIPER: TurretType = {
+    name: 'Sniper Tower',
     damageClass: 'direct',
     cost: 80,
     range: 300,
@@ -105,6 +110,7 @@ export const TURRET_SNIPER: TurretType = {
 };
 
 export const TURRET_MORTAR: TurretType = {
+    name: 'Mortar Emplacement',
     damageClass: 'explosive',
     cost: 100,
     range: 300,
@@ -120,6 +126,8 @@ export const TURRET_MORTAR: TurretType = {
     barrelCenter: [0],
     barrelLength: 0,
 };
+
+export const TURRET_TYPES: TurretType[] = [TURRET, TURRET_SLOWING, TURRET_FAST, TURRET_SNIPER, TURRET_MORTAR];
 
 export const DRONE = {
     speed: 70,

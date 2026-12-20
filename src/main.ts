@@ -1,5 +1,12 @@
 import './style.css';
-import {COLS, ROWS, TILE, TURRET, TURRET_SLOWING, TURRET_FAST, TURRET_SNIPER, TURRET_MORTAR, WAVES} from './config';
+import {
+    COLS,
+    ROWS,
+    TILE,
+    TURRET,
+    WAVES,
+    TurretType, TURRET_TYPES
+} from './config';
 import {buildTurret, createGame, startWave, update} from './game';
 import {render, type Tile} from './render';
 
@@ -7,12 +14,9 @@ const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
 const hud = document.querySelector<HTMLElement>('#hud')!;
 const waveButton = document.querySelector<HTMLButtonElement>('#wave')!;
 const restartButton = document.querySelector<HTMLButtonElement>('#restart')!;
-const normalTurretButton = document.querySelector<HTMLButtonElement>('#pick-normal')!;
-const slowingTurretButton = document.querySelector<HTMLButtonElement>('#pick-slowing')!;
-const fastTurretButton = document.querySelector<HTMLButtonElement>('#pick-fast')!;
-const sniperTurretButton  = document.querySelector<HTMLButtonElement>('#pick-sniper')!;
-const mortarTurretButton = document.querySelector<HTMLButtonElement>('#pick-mortar')!;
+const turretButtonBox = document.querySelector<HTMLElement>('#turret-buttons')!;
 const ctx = canvas.getContext('2d')!;
+
 
 canvas.width = COLS * TILE;
 canvas.height = ROWS * TILE;
@@ -20,6 +24,23 @@ canvas.height = ROWS * TILE;
 let state = createGame();
 let hover: Tile | undefined;
 let selected = TURRET;
+
+const choices = TURRET_TYPES.map((type, index) => {
+    const button = document.createElement('button');
+    button.textContent = `${index + 1}. ${type.name}`;
+    button.addEventListener('click', () => selectTurret(type));
+    turretButtonBox.appendChild(button);
+    return {button, type};
+});
+
+function selectTurret(type: TurretType): void {
+    selected = type;
+    for (const choice of choices) {
+        choice.button.classList.toggle('selected', choice.type === type);
+    }
+}
+
+selectTurret(TURRET)
 
 function tileAt(event: MouseEvent): Tile {
     // The canvas can be scaled by CSS, so convert from screen to canvas pixels.
@@ -36,18 +57,24 @@ canvas.addEventListener('click', (e) => {
     const {col, row} = tileAt(e);
     buildTurret(state, col, row, selected);
 });
+window.addEventListener('keyup', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        startWave(state)
+    }
+});
 waveButton.addEventListener('click', () => startWave(state));
 restartButton.addEventListener('click', () => (state = createGame()));
-normalTurretButton.addEventListener('click', () => selected = TURRET);
-slowingTurretButton.addEventListener('click', () => selected = TURRET_SLOWING);
-fastTurretButton.addEventListener('click', () => selected = TURRET_FAST);
-sniperTurretButton.addEventListener('click', () => selected = TURRET_SNIPER);
-mortarTurretButton.addEventListener('click', () => selected = TURRET_MORTAR);
+window.addEventListener('keydown', (e) => {
+    const index = Number(e.key) - 1;
+    if (choices[index]) {
+        selectTurret(TURRET_TYPES[index]);
+    }
+})
 
 function updateHud(): void {
     const messages = {building: 'Build phase', wave: 'Incoming!', won: 'Outpost saved!', lost: 'Outpost lost'};
     const wave = Math.min(state.wave + 1, WAVES.length);
-    hud.textContent = `Credits ${state.credits} (turret ${selected.cost}) · Lives ${state.lives} · Wave ${wave}/${WAVES.length} · ${messages[state.status]}`;
+    hud.textContent = `Credits ${state.credits} (${selected.name} ${selected.cost}) · Lives ${state.lives} · Wave ${wave}/${WAVES.length} · ${messages[state.status]}`;
     waveButton.disabled = state.status !== 'building';
 }
 

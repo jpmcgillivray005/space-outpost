@@ -18,10 +18,11 @@
 
 ## Controls and UI
 
-- [ ] Number keys (1, 2, 3, ...) select each turret type
-- [ ] Enter or Space places a turret, like a click
+- [Done] Number keys (1, 2, 3, ...) select each turret type
+- [Done] Enter or Space starts wave
+- [ ] Can start multiple waves at once, needs secondary confirmation
 - [ ] Selected turret button changes color
-- [ ] Show the selected turret's name at the top, next to its cost
+- [Done] Show the selected turret's name at the top, next to its cost
 
 ## Waves
 
