@@ -41,14 +41,12 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, selected
         } else {
             circle(ctx, turret.x, turret.y, 16, turret.type.color);
         }
-        let justFired = turret.cooldown > turret.type.cooldown - 0.08;
+        let justFired = turret.cooldown > turret.type.cooldown - 0.04;
         if (justFired && state.status === 'wave') {
             if (turret.type === TURRET_FAST) {
-                for (const offset of turret.type.barrelCenter) {
-                    const tip = calculateBarrelTip(turret, offset);
-                    circle(ctx, tip.x, tip.y, 3.5, '#fff2a7');
-                    circle(ctx, tip.x, tip.y, 3, '#f66767');
-                }
+                const tip = calculateBarrelTip(turret, turret.type.barrelCenter[(turret.shotsFired -1) % turret.type.barrelCenter.length]);
+                circle(ctx, tip.x, tip.y, 3.5, '#fff2a7');
+                circle(ctx, tip.x, tip.y, 3, '#f66767');
             } else {
                 circle(ctx, turret.x, turret.y, 7.5, '#fff2a7');
                 circle(ctx, turret.x, turret.y, 7, '#f66767');

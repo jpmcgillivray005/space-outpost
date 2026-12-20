@@ -17,6 +17,7 @@ export interface Turret extends Point {
     cooldown: number;
     type: TurretType;
     angle: number;
+    shotsFired: number;
 }
 
 export interface Projectile extends Point {
@@ -83,6 +84,7 @@ export function buildTurret(state: GameState, col: number, row: number, type: Tu
         cooldown: 0,
         type: type,
         angle: -Math.PI / 2,
+        shotsFired: 0,
     });
     return true;
 }
@@ -156,10 +158,9 @@ function fireTurrets(state: GameState, dt: number): void {
         if (!target) continue;
         const p = pointAt(target.distance);
         turret.angle = Math.atan2(p.y - turret.y, p.x - turret.x);
-        for (const offset of turret.type.barrelCenter) {
-                state.projectiles.push({...calculateBarrelTip(turret, offset), target, type: turret.type, aim: pointAt(target.distance)});
-        }
+        state.projectiles.push({...calculateBarrelTip(turret, turret.type.barrelCenter[turret.shotsFired % turret.type.barrelCenter.length]), target, type: turret.type, aim: pointAt(target.distance)});
         turret.cooldown = turret.type.cooldown;
+        turret.shotsFired ++;
     }
 }
 
