@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { START_CREDITS, START_LIVES, TURRET, WAVES } from './config';
+import {START_CREDITS, START_LIVES, TURRET, waveFor} from './config';
 import { buildTurret, createGame, startWave, update, type GameState } from './game';
 
 function runWave(state: GameState): void {
@@ -26,7 +26,7 @@ describe('waves', () => {
   it('loses one life per escaped drone', () => {
     const state = createGame();
     runWave(state);
-    expect(state.lives).toBe(START_LIVES - WAVES[0].count);
+    expect(state.lives).toBe(START_LIVES - waveFor(0).count);
     expect(state.status).toBe('building');
   });
 

@@ -4,7 +4,6 @@ import {
     ROWS,
     TILE,
     TURRET,
-    WAVES,
     TurretType, TURRET_TYPES
 } from './config';
 import {buildTurret, createGame, startWave, update} from './game';
@@ -73,8 +72,8 @@ window.addEventListener('keydown', (e) => {
 
 function updateHud(): void {
     const messages = {building: 'Build phase', wave: 'Incoming!', won: 'Outpost saved!', lost: 'Outpost lost'};
-    const wave = Math.min(state.wave + 1, WAVES.length);
-    hud.textContent = `Credits ${state.credits} (${selected.name} ${selected.cost}) · Lives ${state.lives} · Wave ${wave}/${WAVES.length} · ${messages[state.status]}`;
+    const wave = Math.min(state.wave + 1);
+    hud.textContent = `Credits ${state.credits} (${selected.name} ${selected.cost}) · Lives ${state.lives} · Wave ${wave} · ${messages[state.status]}`;
     waveButton.disabled = state.status !== 'building';
 }
 

@@ -21,12 +21,12 @@
 - [Done] Number keys (1, 2, 3, ...) select each turret type
 - [Done] Enter or Space starts wave
 - [ ] Can start multiple waves at once, needs secondary confirmation
-- [ ] Selected turret button changes color
+- [Done] Selected turret button changes color
 - [Done] Show the selected turret's name at the top, next to its cost
 
 ## Waves
 
-- [ ] Procedurally generated waves that go on forever
+- [Done] Procedurally generated waves that go on forever
   - Idea: a few ranges of wave numbers, each with a list of allowed enemy types and a minimum count
 
 ## Enemies

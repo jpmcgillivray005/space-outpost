@@ -1,5 +1,5 @@
 // Game rules only: no canvas or DOM here, so it can be unit tested.
-import {COLS, DRONE, ROWS, START_CREDITS, START_LIVES, TILE, TurretType, WAVES} from './config';
+import {COLS, DRONE, ROWS, START_CREDITS, START_LIVES, TILE, TurretType, waveFor} from './config';
 import {PATH_LENGTH, isPathTile, pointAt, type Point} from './path';
 
 export interface Enemy {
@@ -36,7 +36,7 @@ export interface GameState {
     status: 'building' | 'wave' | 'won' | 'lost';
     credits: number;
     lives: number;
-    wave: number; // index into WAVES of the current or next wave
+    wave: number; // wave number from 0
     toSpawn: number;
     spawnTimer: number;
     enemies: Enemy[];
@@ -92,7 +92,7 @@ export function buildTurret(state: GameState, col: number, row: number, type: Tu
 export function startWave(state: GameState): void {
     if (state.status !== 'building') return;
     state.status = 'wave';
-    state.toSpawn = WAVES[state.wave].count;
+    state.toSpawn = waveFor(state.wave).count;
     state.spawnTimer = 0;
 }
 
@@ -111,7 +111,7 @@ function spawn(state: GameState, dt: number): void {
     if (state.toSpawn === 0) return;
     state.spawnTimer -= dt;
     if (state.spawnTimer > 0) return;
-    const {count, hp, interval, drones} = WAVES[state.wave];
+    const {count, hp, interval, drones} = waveFor(state.wave);
     const spawned = count - state.toSpawn;
     const drone = drones[spawned % drones.length];
     state.enemies.push({hp, maxHp: hp, distance: 0, type: drone, slowTimer: 0, slowFactor: 1});
@@ -222,5 +222,5 @@ function checkWaveEnd(state: GameState): void {
     state.projectiles = [];
     state.impacts = [];
     state.wave++;
-    state.status = state.wave === WAVES.length ? 'won' : 'building';
+    state.status = 'building';
 }
