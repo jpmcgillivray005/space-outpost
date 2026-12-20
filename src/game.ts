@@ -16,6 +16,7 @@ export interface Turret extends Point {
     row: number;
     cooldown: number;
     type: TurretType;
+    angle: number;
 }
 
 export interface Projectile extends Point {
@@ -81,6 +82,7 @@ export function buildTurret(state: GameState, col: number, row: number, type: Tu
         y: row * TILE + TILE / 2,
         cooldown: 0,
         type: type,
+        angle: -Math.PI / 2,
     });
     return true;
 }
@@ -131,6 +133,11 @@ function enemyInRange(enemy: Enemy, center: Point, radius: number): boolean {
     return (Math.hypot(p.x - center.x, p.y - center.y) <= radius);
 }
 
+export function calculateBarrelTip(turret: Turret, offset: number): Point {
+        return {x: turret.x + Math.cos(turret.angle) * turret.type.barrelLength - Math.sin(turret.angle) * offset,
+            y: turret.y + Math.sin(turret.angle) * turret.type.barrelLength + Math.cos(turret.angle) * offset};
+}
+
 function fireTurrets(state: GameState, dt: number): void {
     for (const turret of state.turrets) {
         turret.cooldown = Math.max(0, turret.cooldown - dt);
@@ -147,8 +154,11 @@ function fireTurrets(state: GameState, dt: number): void {
             target = freshTarget;
         }
         if (!target) continue;
-
-        state.projectiles.push({x: turret.x, y: turret.y, target, type: turret.type, aim: pointAt(target.distance)});
+        const p = pointAt(target.distance);
+        turret.angle = Math.atan2(p.y - turret.y, p.x - turret.x);
+        for (const offset of turret.type.barrelCenter) {
+                state.projectiles.push({...calculateBarrelTip(turret, offset), target, type: turret.type, aim: pointAt(target.distance)});
+        }
         turret.cooldown = turret.type.cooldown;
     }
 }

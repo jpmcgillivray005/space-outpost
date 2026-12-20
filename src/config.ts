@@ -33,6 +33,8 @@ export interface TurretType {
     shotColor: string,
     impactRadius: number,
     splashRadius: number,
+    barrelCenter: number[],
+    barrelLength: number,
 }
 
 export const TURRET: TurretType = {
@@ -48,6 +50,8 @@ export const TURRET: TurretType = {
     shotColor: '#5ac8ff',
     impactRadius: 4,
     splashRadius: 10,
+    barrelCenter: [0],
+    barrelLength: 0,
 };
 
 export const TURRET_SLOWING: TurretType = {
@@ -63,13 +67,15 @@ export const TURRET_SLOWING: TurretType = {
     shotColor: '#ffc615',
     impactRadius: 5,
     splashRadius: 20,
+    barrelCenter: [0],
+    barrelLength: 0,
 };
 
 export const TURRET_FAST : TurretType = {
     damageClass: 'direct',
     cost: 70,
     range: 100,
-    damage: 8,
+    damage: 4,
     cooldown: 0.2,
     projectileSpeed: 500,
     slowFactor: 0,
@@ -78,6 +84,8 @@ export const TURRET_FAST : TurretType = {
     shotColor: '#6acd36',
     impactRadius: 2,
     splashRadius: 0,
+    barrelCenter: [-12, 12],
+    barrelLength: 16,
 };
 export const TURRET_SNIPER: TurretType = {
     damageClass: 'direct',
@@ -92,6 +100,8 @@ export const TURRET_SNIPER: TurretType = {
     shotColor: '#ffffff',
     impactRadius: 3,
     splashRadius: 0,
+    barrelCenter: [0],
+    barrelLength: 0,
 };
 
 export const TURRET_MORTAR: TurretType = {
@@ -107,6 +117,8 @@ export const TURRET_MORTAR: TurretType = {
     shotColor: '#ff6828',
     impactRadius: 7,
     splashRadius: 60,
+    barrelCenter: [0],
+    barrelLength: 0,
 };
 
 export const DRONE = {

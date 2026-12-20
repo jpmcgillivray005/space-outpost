@@ -1,11 +1,15 @@
-import {COLS, ROWS, TILE, TurretType} from './config';
-import {canBuild, type GameState} from './game';
+import {COLS, ROWS, TILE, TURRET_FAST, TurretType} from './config';
+import {calculateBarrelTip, canBuild, type GameState} from './game';
 import {isPathTile, pointAt} from './path';
+import fastTurretUrl from './fast_turret.png';
 
 export interface Tile {
     col: number;
     row: number;
 }
+
+const fastTurretImage = new Image();
+fastTurretImage.src = fastTurretUrl;
 
 export function render(ctx: CanvasRenderingContext2D, state: GameState, selected: TurretType, hover?: Tile): void {
     // Repaint the whole canvas first, so the 1px gaps between tiles don't keep old drawings.
@@ -27,12 +31,28 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, selected
     }
 
     for (const turret of state.turrets) {
-        circle(ctx, turret.x, turret.y, 16, turret.type.color);
+        if (turret.type === TURRET_FAST) {
+            // ctx.drawImage(fastTurretImage, (turret.x - 20), (turret.y - 20), 40, 40);
+            ctx.save();
+            ctx.translate(turret.x, turret.y);
+            ctx.rotate(turret.angle + Math.PI / 2);
+            ctx.drawImage(fastTurretImage, -20, -20, 40, 40);
+            ctx.restore()
+        } else {
+            circle(ctx, turret.x, turret.y, 16, turret.type.color);
+        }
         let justFired = turret.cooldown > turret.type.cooldown - 0.08;
         if (justFired && state.status === 'wave') {
-            circle(ctx, turret.x, turret.y, 7.5, '#fff2a7');
-            circle(ctx, turret.x, turret.y, 7, '#f66767');
-
+            if (turret.type === TURRET_FAST) {
+                for (const offset of turret.type.barrelCenter) {
+                    const tip = calculateBarrelTip(turret, offset);
+                    circle(ctx, tip.x, tip.y, 3.5, '#fff2a7');
+                    circle(ctx, tip.x, tip.y, 3, '#f66767');
+                }
+            } else {
+                circle(ctx, turret.x, turret.y, 7.5, '#fff2a7');
+                circle(ctx, turret.x, turret.y, 7, '#f66767');
+            }
         }
         circle(ctx, turret.x, turret.y, 6, '#0b0e1a');
     }
