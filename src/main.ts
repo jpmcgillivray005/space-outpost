@@ -64,7 +64,7 @@ function frame(now: number): void {
         update(state, STEP);
         pending -= STEP;
     }
-    render(ctx, state, hover, selected);
+    render(ctx, state, selected, hover);
     updateHud();
     requestAnimationFrame(frame);
 }

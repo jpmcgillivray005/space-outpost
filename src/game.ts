@@ -1,5 +1,5 @@
 // Game rules only: no canvas or DOM here, so it can be unit tested.
-import {COLS, DRONE, ROWS, START_CREDITS, START_LIVES, TILE, TURRET, WAVES} from './config';
+import {COLS, DRONE, ROWS, START_CREDITS, START_LIVES, TILE, TurretType, WAVES} from './config';
 import {PATH_LENGTH, isPathTile, pointAt, type Point} from './path';
 
 export interface Enemy {
@@ -15,12 +15,12 @@ export interface Turret extends Point {
     col: number;
     row: number;
     cooldown: number;
-    type: typeof TURRET;
+    type: TurretType;
 }
 
 export interface Projectile extends Point {
     target: Enemy;
-    type: typeof TURRET;
+    type: TurretType;
     aim: Point;
 }
 
@@ -58,7 +58,7 @@ export function createGame(): GameState {
     };
 }
 
-export function canBuild(state: GameState, col: number, row: number, type: typeof TURRET = TURRET): boolean {
+export function canBuild(state: GameState, col: number, row: number, type: TurretType): boolean {
     return (
         (state.status === 'building' || state.status === 'wave') &&
         col >= 0 &&
@@ -71,7 +71,7 @@ export function canBuild(state: GameState, col: number, row: number, type: typeo
     );
 }
 
-export function buildTurret(state: GameState, col: number, row: number, type: typeof TURRET = TURRET): boolean {
+export function buildTurret(state: GameState, col: number, row: number, type: TurretType): boolean {
     if (!canBuild(state, col, row, type)) return false;
     state.credits -= type.cost;
     state.turrets.push({
@@ -177,7 +177,7 @@ function moveProjectiles(state: GameState, dt: number): void {
             radius: shot.type.impactRadius,
             color: shot.type.shotColor
         });
-        const splashVictims = shot.type.splashRadius > 0 ? state.enemies.filter((e) => enemyInRange(e, shot.aim, shot.type.splashRadius)) : targetAlive ? [shot.target] : [];
+        const splashVictims = shot.type.damageClass === 'explosive' ? state.enemies.filter((e) => enemyInRange(e, shot.aim, shot.type.splashRadius)) : targetAlive ? [shot.target] : [];
         for (const victim of splashVictims) {
             victim.hp -= shot.type.damage;
             if (victim.hp <= 0) {

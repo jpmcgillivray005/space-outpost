@@ -1,4 +1,4 @@
-import {COLS, ROWS, TILE, TURRET} from './config';
+import {COLS, ROWS, TILE, TurretType} from './config';
 import {canBuild, type GameState} from './game';
 import {isPathTile, pointAt} from './path';
 
@@ -7,7 +7,7 @@ export interface Tile {
     row: number;
 }
 
-export function render(ctx: CanvasRenderingContext2D, state: GameState, hover?: Tile, selected: typeof TURRET = TURRET): void {
+export function render(ctx: CanvasRenderingContext2D, state: GameState, selected: TurretType, hover?: Tile): void {
     // Repaint the whole canvas first, so the 1px gaps between tiles don't keep old drawings.
     ctx.fillStyle = '#0b0e1a';
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);

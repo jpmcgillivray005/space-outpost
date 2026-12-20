@@ -18,7 +18,25 @@ export const WAYPOINTS: [number, number][] = [
     [15, 3],
 ];
 
-export const TURRET = {
+export type turretDamageClass = 'explosive' | 'direct';
+
+export interface TurretType {
+    damageClass: turretDamageClass;
+    cost: number;
+    range: number,
+    damage: number,
+    cooldown: number,
+    projectileSpeed: number,
+    slowFactor: number,
+    slowDuration: number,
+    color: string,
+    shotColor: string,
+    impactRadius: number,
+    splashRadius: number,
+}
+
+export const TURRET: TurretType = {
+    damageClass: 'explosive',
     cost: 50,
     range: 120,
     damage: 15,
@@ -32,7 +50,8 @@ export const TURRET = {
     splashRadius: 10,
 };
 
-export const TURRET_SLOWING = {
+export const TURRET_SLOWING: TurretType = {
+    damageClass: 'explosive',
     cost: 30,
     range: 150,
     damage: 2,
@@ -46,7 +65,8 @@ export const TURRET_SLOWING = {
     splashRadius: 20,
 };
 
-export const TURRET_FAST = {
+export const TURRET_FAST : TurretType = {
+    damageClass: 'direct',
     cost: 70,
     range: 100,
     damage: 8,
@@ -59,7 +79,8 @@ export const TURRET_FAST = {
     impactRadius: 2,
     splashRadius: 0,
 };
-export const TURRET_SNIPER = {
+export const TURRET_SNIPER: TurretType = {
+    damageClass: 'direct',
     cost: 80,
     range: 300,
     damage: 40,
@@ -73,7 +94,8 @@ export const TURRET_SNIPER = {
     splashRadius: 0,
 };
 
-export const TURRET_MORTAR = {
+export const TURRET_MORTAR: TurretType = {
+    damageClass: 'explosive',
     cost: 100,
     range: 300,
     damage: 50,
