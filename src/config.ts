@@ -131,7 +131,8 @@ export const TURRET_TYPES: TurretType[] = [TURRET, TURRET_SLOWING, TURRET_FAST, 
 
 export const DRONE = {
     speed: 70,
-    health: 30,
+    baseHealth: 30,
+    maxHealth: 1000,
     radius: 12,
     reward: 8,
     color: '#e80808',
@@ -139,7 +140,8 @@ export const DRONE = {
 
 export const DRONE_FAST = {
     speed: 100,
-    health: 20,
+    baseHealth: 20,
+    maxHealth: 500,
     radius: 9,
     reward: 10,
     color: '#c77dff',
@@ -153,5 +155,5 @@ const WAVE_RANGES = [
 
 export function waveFor(n: number)  {
     const unlocked = WAVE_RANGES.filter((r) => r.from <= n).at(-1)!;
-    return {count: unlocked.minCount + n, hp: (20 + n * 2),interval: Math.max(0.2, 1.0 - n/5), drones: unlocked.drones};
+    return {count: unlocked.minCount + n, healthMultiplier: (n * 0.2),interval: Math.max(0.2, 1.0 - n/5), drones: unlocked.drones};
 }

@@ -111,10 +111,11 @@ function spawn(state: GameState, dt: number): void {
     if (state.toSpawn === 0) return;
     state.spawnTimer -= dt;
     if (state.spawnTimer > 0) return;
-    const {count, hp, interval, drones} = waveFor(state.wave);
+    const {count, healthMultiplier, interval, drones} = waveFor(state.wave);
     const spawned = count - state.toSpawn;
     const drone = drones[spawned % drones.length];
-    state.enemies.push({hp, maxHp: hp, distance: 0, type: drone, slowTimer: 0, slowFactor: 1});
+    const multipliedHealth = Math.round(Math.min(drone.maxHealth, (drone.baseHealth + (drone.baseHealth * healthMultiplier))));
+    state.enemies.push({hp: multipliedHealth, maxHp: multipliedHealth, distance: 0, type: drone, slowTimer: 0, slowFactor: 1});
     state.toSpawn--;
     state.spawnTimer = interval;
 }

@@ -73,7 +73,7 @@ window.addEventListener('keydown', (e) => {
 function updateHud(): void {
     const messages = {building: 'Build phase', wave: 'Incoming!', won: 'Outpost saved!', lost: 'Outpost lost'};
     const wave = Math.min(state.wave + 1);
-    hud.textContent = `Credits ${state.credits} (${selected.name} ${selected.cost}) · Lives ${state.lives} · Wave ${wave} · ${messages[state.status]}`;
+    hud.textContent = `Credits ${state.credits} (${selected.name} ${selected.cost}) · Lives ${state.lives} · Wave ${wave} · Enemies left ${state.toSpawn} · ${messages[state.status]}`;
     waveButton.disabled = state.status !== 'building';
 }
 

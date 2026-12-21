@@ -31,6 +31,7 @@
 
 ## Enemies
 
+- [Done] Each enemy type has its own base health in the config, and waves scale it up
 - [ ] More enemy types
 - [ ] Armor: reduces explosive damage, but direct damage applies in full
 
