@@ -10,11 +10,11 @@
 ## Selling and moving
 
 - [ ] Sell turrets
-  - Bought during the build phase and never used: full refund
-  - Used: half the cost back
+  - During build phase and never used: full refund
+  - Used or sold during a wave : half the cost back
 - [ ] Move turrets
-  - Bought during the build phase and never used: free
-  - Used, or moved during a wave: costs a fee
+  - During the build phase and never used: free
+  - Used or moved during a wave: costs a fee
 
 ## Controls and UI
 

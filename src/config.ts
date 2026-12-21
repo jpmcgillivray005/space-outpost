@@ -155,5 +155,5 @@ const WAVE_RANGES = [
 
 export function waveFor(n: number)  {
     const unlocked = WAVE_RANGES.filter((r) => r.from <= n).at(-1)!;
-    return {count: Math.round(unlocked.minCount + (n * 0.5)), healthMultiplier: (n * 0.2),interval: Math.max(0.2, 1.0 - n/5), drones: unlocked.drones};
+    return {count: Math.round(unlocked.minCount + (n * 2)), healthMultiplier: (n * 0.2),interval: Math.max(0.2, 1.0 - n/5), drones: unlocked.drones};
 }

@@ -89,6 +89,49 @@ export function buildTurret(state: GameState, col: number, row: number, type: Tu
     return true;
 }
 
+export function sellValue(state: GameState, turret: Turret): number {
+    if (state.status === 'building' && turret.shotsFired === 0) {
+        return 0;
+    }
+    return Math.round(turret.type.cost / 2);
+}
+
+export function sellTurret(state: GameState, turret: Turret): void {
+    if (!state.turrets.includes(turret)) return;
+    state.credits += sellValue(state, turret);
+    state.turrets = state.turrets.filter((t) => t !== turret);
+}
+
+export function moveCost(state: GameState, turret: Turret): number {
+    if (state.status === 'building' && turret.shotsFired === 0) {
+        return 0;
+    }
+    return Math.round(turret.type.cost / 4);
+}
+
+export function canMove(state: GameState, turret: Turret, col: number, row: number): boolean {
+    return (
+        (state.status === 'building' || state.status === 'wave') &&
+        col >= 0 &&
+        col < COLS &&
+        row >= 0 &&
+        row < ROWS &&
+        state.credits >= moveCost(state ,turret) &&
+        !isPathTile(col, row) &&
+        !state.turrets.some((t) => t.col === col && t.row === row)
+    );
+}
+
+export function moveTurret(state: GameState, turret: Turret, col: number, row: number): boolean {
+    if (!canMove(state, turret, col, row)) return false;
+    state.credits -= moveCost(state, turret);
+    turret.col = col
+    turret.row = row
+    turret.x = (col * TILE + TILE / 2)
+    turret.y = (row * TILE + TILE / 2)
+    return true;
+}
+
 export function startWave(state: GameState): void {
     if (state.status !== 'building') return;
     state.status = 'wave';
