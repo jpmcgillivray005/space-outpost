@@ -5,7 +5,7 @@ import {
     TILE,
     TurretType, TURRET_TYPES
 } from './config';
-import {buildTurret, createGame, sellTurret, sellValue, startWave, Turret, update} from './game';
+import {buildTurret, createGame, moveCost, moveTurret, sellTurret, sellValue, startWave, Turret, update} from './game';
 import {render, type Tile} from './render';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
@@ -15,6 +15,7 @@ const restartButton = document.querySelector<HTMLButtonElement>('#restart')!;
 const turretButtonBox = document.querySelector<HTMLElement>('#turret-buttons')!;
 const turretActions = document.querySelector<HTMLElement>('#turret-actions')!;
 const sellButton = document.querySelector<HTMLButtonElement>('#sell-button')!;
+const moveButton = document.querySelector<HTMLButtonElement>('#move-button')!;
 const ctx = canvas.getContext('2d')!;
 
 
@@ -25,6 +26,7 @@ let state = createGame();
 let hover: Tile | undefined;
 let selected: TurretType | undefined;
 let selectedTurret: Turret | undefined;
+let moving = false;
 
 const choices = TURRET_TYPES.map((type, index) => {
     const button = document.createElement('button');
@@ -37,6 +39,7 @@ const choices = TURRET_TYPES.map((type, index) => {
 function selectTurret(type: TurretType | undefined): void {
     selected = type;
     selectedTurret = undefined;
+    moving = false;
     for (const choice of choices) {
         choice.button.classList.toggle('selected', choice.type === type);
     }
@@ -56,7 +59,11 @@ canvas.addEventListener('mouseleave', () => (hover = undefined));
 canvas.addEventListener('click', (e) => {
     const {col, row} = tileAt(e);
     const clickedTurret = state.turrets.find((t) => t.col === col && t.row === row)
-    if (clickedTurret) {
+    if (moving && selectedTurret) {
+        if (moveTurret(state, selectedTurret, col, row)) {
+            moving = false;
+        }
+    } else if (clickedTurret) {
         selectTurret(undefined);
         selectedTurret = clickedTurret;
     } else if (selected) {
@@ -68,9 +75,14 @@ canvas.addEventListener('click', (e) => {
 sellButton.addEventListener('click', () => {
     if (selectedTurret) {
         sellTurret(state, selectedTurret);
-        selectedTurret = undefined;
+        selectTurret(undefined)
     } else {
         return;
+    }
+})
+moveButton.addEventListener('click', () => {
+    if (selectedTurret) {
+        moving = true;
     }
 })
 window.addEventListener('keyup', (e) => {
@@ -80,7 +92,7 @@ window.addEventListener('keyup', (e) => {
 });
 waveButton.addEventListener('click', () => startWave(state));
 restartButton.addEventListener('click', () => {
-    selectedTurret = undefined;
+    selectTurret(undefined)
     state = createGame()
 });
 window.addEventListener('keydown', (e) => {
@@ -102,6 +114,16 @@ function updateHud(): void {
     turretActions.hidden  = !selectedTurret;
     if (selectedTurret) {
         sellButton.textContent = `Sell ${selectedTurret.type.name} for ${(sellValue(state, selectedTurret))}`;
+        const movingTextStart = `Move ${selectedTurret.type.name} for `
+        let movingCost = `${moveCost(state, selectedTurret)}`;
+        if (moving) {
+            movingCost = 'Click an open tile to move';
+        } else if (movingCost === '0') {
+            movingCost = movingTextStart+'free';
+        } else {
+            movingCost = `${movingTextStart}${movingCost} Credits`;
+        }
+        moveButton.textContent = `${movingCost}`;
     }
 }
 
