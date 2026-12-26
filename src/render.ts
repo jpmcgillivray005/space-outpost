@@ -1,5 +1,5 @@
 import {COLS, ROWS, TILE, TURRET_FAST, TurretType} from './config';
-import {calculateBarrelTip, canBuild, type GameState} from './game';
+import {calculateBarrelTip, canBuild, type GameState, Turret} from './game';
 import {isPathTile, pointAt} from './path';
 import fastTurretUrl from './fast_turret.png';
 
@@ -11,7 +11,7 @@ export interface Tile {
 const fastTurretImage = new Image();
 fastTurretImage.src = fastTurretUrl;
 
-export function render(ctx: CanvasRenderingContext2D, state: GameState, selected: TurretType, hover?: Tile): void {
+export function render(ctx: CanvasRenderingContext2D, state: GameState, selected: TurretType | undefined, selectedTurret: Turret | undefined, hover?: Tile): void {
     // Repaint the whole canvas first, so the 1px gaps between tiles don't keep old drawings.
     ctx.fillStyle = '#0b0e1a';
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -23,7 +23,7 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, selected
         }
     }
 
-    if (hover && canBuild(state, hover.col, hover.row, selected)) {
+    if (hover && selected && canBuild(state, hover.col, hover.row, selected)) {
         const x = hover.col * TILE + TILE / 2;
         const y = hover.row * TILE + TILE / 2;
         circle(ctx, x, y, selected.range, 'rgba(90, 200, 255, 0.12)');
@@ -53,6 +53,15 @@ export function render(ctx: CanvasRenderingContext2D, state: GameState, selected
             }
         }
         circle(ctx, turret.x, turret.y, 6, '#0b0e1a');
+    }
+
+    if (selectedTurret) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(selectedTurret.x, selectedTurret.y, 25, 0, Math.PI * 2, );
+        ctx.stroke();
+        circle(ctx, selectedTurret.x, selectedTurret.y, selectedTurret.type.range, 'rgba(90, 200, 255, 0.12)')
     }
 
     for (const enemy of state.enemies) {

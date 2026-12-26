@@ -91,7 +91,7 @@ export function buildTurret(state: GameState, col: number, row: number, type: Tu
 
 export function sellValue(state: GameState, turret: Turret): number {
     if (state.status === 'building' && turret.shotsFired === 0) {
-        return 0;
+        return turret.type.cost;
     }
     return Math.round(turret.type.cost / 2);
 }
