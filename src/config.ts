@@ -36,6 +36,7 @@ export interface TurretType {
     splashRadius: number,
     barrelCenter: number[],
     barrelLength: number,
+    upgrade?: TurretType,
 }
 
 export const TURRET: TurretType = {
@@ -74,7 +75,7 @@ export const TURRET_SLOWING: TurretType = {
     barrelLength: 0,
 };
 
-export const TURRET_FAST : TurretType = {
+const TURRET_FAST_BASE : TurretType = {
     name: 'Machine gun Emplacement',
     damageClass: 'direct',
     cost: 70,
@@ -91,6 +92,25 @@ export const TURRET_FAST : TurretType = {
     barrelCenter: [-12, 12],
     barrelLength: 16,
 };
+const FAST_LEVEL_3: TurretType = {
+    ...TURRET_FAST_BASE,
+    name: 'Level 3 Machine Gun Emplacement',
+    cost: 70,
+    damage: 6,
+};
+const FAST_LEVEL_2: TurretType = {
+    ...TURRET_FAST_BASE,
+    name: 'Level 2 Machine Gun Emplacement',
+    cost: 50,
+    damage: 5,
+    upgrade: FAST_LEVEL_3,
+};
+export const TURRET_FAST: TurretType = {
+    ...TURRET_FAST_BASE,
+    name: 'Level 1 Machine Gun Emplacement',
+    upgrade: FAST_LEVEL_2,
+};
+
 export const TURRET_SNIPER: TurretType = {
     name: 'Sniper Tower',
     damageClass: 'direct',

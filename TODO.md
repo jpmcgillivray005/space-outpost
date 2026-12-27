@@ -3,7 +3,7 @@
 ## Turret upgrades
 
 - [ ] Upgrade paths, with more damage and rate of fire at each level
-  - Fast turret: level 1 has one barrel, level 2 has two, level 3 has four
+  - Basic initial path, turrets gain a colored ring that indicates their level
 - [ ] Popup panel for upgrades, shown when you select a placed turret
 - [ ] Target priority option per turret: nearest, furthest, highest health
 

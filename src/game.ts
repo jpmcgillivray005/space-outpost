@@ -18,6 +18,7 @@ export interface Turret extends Point {
     type: TurretType;
     angle: number;
     shotsFired: number;
+    spent: number;
 }
 
 export interface Projectile extends Point {
@@ -85,15 +86,16 @@ export function buildTurret(state: GameState, col: number, row: number, type: Tu
         type: type,
         angle: -Math.PI / 2,
         shotsFired: 0,
+        spent: type.cost,
     });
     return true;
 }
 
 export function sellValue(state: GameState, turret: Turret): number {
     if (state.status === 'building' && turret.shotsFired === 0) {
-        return turret.type.cost;
+        return turret.spent;
     }
-    return Math.round(turret.type.cost / 2);
+    return Math.round(turret.spent / 2);
 }
 
 export function sellTurret(state: GameState, turret: Turret): void {
@@ -106,7 +108,7 @@ export function moveCost(state: GameState, turret: Turret): number {
     if (state.status === 'building' && turret.shotsFired === 0) {
         return 0;
     }
-    return Math.round(turret.type.cost / 4);
+    return Math.round(turret.spent / 4);
 }
 
 export function canMove(state: GameState, turret: Turret, col: number, row: number): boolean {
@@ -129,6 +131,24 @@ export function moveTurret(state: GameState, turret: Turret, col: number, row: n
     turret.row = row
     turret.x = (col * TILE + TILE / 2)
     turret.y = (row * TILE + TILE / 2)
+    return true;
+}
+
+export function canUpgrade(state: GameState, turret: Turret): boolean {
+    return (
+        (state.status === 'building' || state.status === 'wave') &&
+        turret.type.upgrade != undefined &&
+        state.credits >= turret.type.upgrade.cost
+    );
+}
+
+export function upgradeTurret(state: GameState, turret: Turret): boolean {
+    if (!canUpgrade(state, turret)) return false;
+    const nextLevel = turret.type.upgrade;
+    if (!nextLevel) return false;
+    state.credits -= nextLevel.cost;
+    turret.spent += nextLevel.cost;
+    turret.type = nextLevel;
     return true;
 }
 

@@ -5,7 +5,18 @@ import {
     TILE,
     TurretType, TURRET_TYPES
 } from './config';
-import {buildTurret, createGame, moveCost, moveTurret, sellTurret, sellValue, startWave, Turret, update} from './game';
+import {
+    buildTurret, canUpgrade,
+    createGame,
+    moveCost,
+    moveTurret,
+    sellTurret,
+    sellValue,
+    startWave,
+    Turret,
+    update,
+    upgradeTurret
+} from './game';
 import {render, type Tile} from './render';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
@@ -16,6 +27,7 @@ const turretButtonBox = document.querySelector<HTMLElement>('#turret-buttons')!;
 const turretActions = document.querySelector<HTMLElement>('#turret-actions')!;
 const sellButton = document.querySelector<HTMLButtonElement>('#sell-button')!;
 const moveButton = document.querySelector<HTMLButtonElement>('#move-button')!;
+const upgradeButton = document.querySelector<HTMLButtonElement>('#upgrade-button')!;
 const ctx = canvas.getContext('2d')!;
 
 
@@ -85,6 +97,11 @@ moveButton.addEventListener('click', () => {
         moving = true;
     }
 })
+upgradeButton.addEventListener('click', () => {
+    if (selectedTurret) {
+        upgradeTurret(state, selectedTurret);
+    }
+})
 window.addEventListener('keyup', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
         startWave(state)
@@ -123,7 +140,15 @@ function updateHud(): void {
         } else {
             movingCost = `${movingTextStart}${movingCost} Credits`;
         }
-        moveButton.textContent = `${movingCost}`;
+        moveButton.textContent = `${movingCost}`
+        const nextLevel = selectedTurret.type.upgrade;
+        upgradeButton.disabled = !canUpgrade(state, selectedTurret);
+        if (!nextLevel) {
+            upgradeButton.textContent = 'No Upgrades Available';
+        }
+        if (nextLevel) {
+            upgradeButton.textContent = `Upgrade turret for ${nextLevel.cost}`;
+        }
     }
 }
 

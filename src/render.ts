@@ -1,4 +1,4 @@
-import {COLS, ROWS, TILE, TURRET_FAST, TurretType} from './config';
+    import {COLS, ROWS, TILE, TURRET_FAST, TurretType} from './config';
 import {calculateBarrelTip, canBuild, type GameState, Turret} from './game';
 import {isPathTile, pointAt} from './path';
 import fastTurretUrl from './fast_turret.png';
